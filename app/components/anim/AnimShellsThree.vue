@@ -20,6 +20,14 @@
   let geometry: THREE.BufferGeometry | null = null
   let animationId: number | null = null
   let particleColors: Float32Array | null = null
+  let afterimagePass: AfterimagePass | null = null
+
+  // Frame cap + time-based trail/ease (values tuned per frame at 180 Hz)
+  const FRAME_MS = 1000 / 60
+  const REF_FRAME_MS = 1000 / 180
+  const TRAIL_DAMP = 0.82
+  const CAM_EASE = 0.08
+  let lastFrame = -Infinity
 
   // Uniforms — audio bands replaced with time-driven oscillation
   const uniforms = {
@@ -105,7 +113,7 @@
       antialias: false,
     })
     renderer.setSize(width, height)
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
+    renderer.setPixelRatio(1)
     renderer.setClearColor(0x000000, 0)
     container.value.appendChild(renderer.domElement)
 
@@ -115,7 +123,7 @@
     camera.position.z = 1000
 
     // --- Particle System ---
-    const particleCount = 25000
+    const particleCount = 15000
     const radius = 600
 
     geometry = new THREE.BufferGeometry()
@@ -240,7 +248,7 @@
     const renderPass = new RenderPass(scene, camera)
     composer.addPass(renderPass)
 
-    const afterimagePass = new AfterimagePass(0.82)
+    afterimagePass = new AfterimagePass(TRAIL_DAMP)
     composer.addPass(afterimagePass)
 
     const outputPass = new OutputPass()
@@ -285,6 +293,13 @@
 
     if (!composer || !particles || !scene || !isVisible.value) return
 
+    // Cap at 60 fps
+    const elapsed = time - lastFrame
+    if (elapsed < FRAME_MS - 1) return
+    lastFrame = time
+    const steps = Math.min(elapsed, 100) / REF_FRAME_MS
+    if (afterimagePass) afterimagePass.damp = Math.pow(TRAIL_DAMP, steps)
+
     const t = time * 0.001
 
     uniforms.uTime.value = t
@@ -302,7 +317,8 @@
     // Camera breathing — time-driven zoom
     if (camera) {
       const targetZ = 1000 - uniforms.uBass.value * 700
-      camera.position.z += (targetZ - camera.position.z) * 0.08
+      camera.position.z +=
+        (targetZ - camera.position.z) * (1 - Math.pow(1 - CAM_EASE, steps))
       uniforms.uCamZ.value = camera.position.z
     }
 
@@ -315,7 +331,9 @@
     // Stop animation when next section scrolls halfway in
     observer = new IntersectionObserver(
       ([e]) => {
-        if (e) isVisible.value = !e.isIntersecting
+        if (e)
+          isVisible.value =
+            e.intersectionRatio < 0.5 && e.boundingClientRect.top > 0
       },
       { threshold: 0.5 }
     )
