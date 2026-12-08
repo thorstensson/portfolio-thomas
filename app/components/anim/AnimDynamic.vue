@@ -70,6 +70,17 @@
     }
   }
 
+  const onResize = () => {
+    if (!containerRef.value) return
+    const w = containerRef.value.clientWidth
+    const h = containerRef.value.clientHeight
+    if (camera) {
+      camera.aspect = w / h
+      camera.updateProjectionMatrix()
+    }
+    if (renderer) renderer.setSize(w, h)
+  }
+
   onMounted(async () => {
     if (!containerRef.value) return
 
@@ -100,21 +111,13 @@
     }
     rafId = requestAnimationFrame(animate)
 
-    window.addEventListener('resize', () => {
-      if (!containerRef.value) return
-      const w = containerRef.value.clientWidth
-      const h = containerRef.value.clientHeight
-      if (camera) {
-        camera.aspect = w / h
-        camera.updateProjectionMatrix()
-      }
-      if (renderer) renderer.setSize(w, h)
-    })
+    window.addEventListener('resize', onResize)
   })
 
   watch(() => colorMode.value, updateColors)
 
   onUnmounted(() => {
+    window.removeEventListener('resize', onResize)
     if (rafId) cancelAnimationFrame(rafId)
     particles?.material instanceof THREE.Material &&
       particles.material.dispose()

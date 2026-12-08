@@ -8,58 +8,67 @@
   const store = useFolioStore()
   const timelineLine = useTemplateRef('timelineLine')
   const { $gsap } = useNuxtApp()
+  let ctx: gsap.Context
 
   onMounted(() => {
     if (import.meta.client) {
       gsap.registerPlugin(ScrollTrigger)
 
-      /* Animate the timeline line height on scroll */
-      $gsap.to(timelineLine.value, {
-        scrollTrigger: {
-          trigger: '.timeline-wrapper',
-          start: 'top center',
-          end: 'bottom bottom',
-          scrub: 0.5,
-          onUpdate: (self) => {
-            /* Update the height based on scroll progress */
-            if (timelineLine.value) {
-              timelineLine.value.style.height = `${self.progress * 100}%`
-            }
+      /* Context! The friendly GSAP garbage collector */
+      ctx = $gsap.context(() => {
+        /* Animate the timeline line height on scroll */
+        $gsap.to(timelineLine.value, {
+          scrollTrigger: {
+            trigger: '.timeline-wrapper',
+            start: 'top center',
+            end: 'bottom bottom',
+            scrub: 0.5,
+            onUpdate: (self) => {
+              /* Update the height based on scroll progress */
+              if (timelineLine.value) {
+                timelineLine.value.style.height = `${self.progress * 100}%`
+              }
+            },
           },
-        },
-      })
-
-      /* Animate timeline items individually */
-      const timelineItems = document.querySelectorAll('.timeline__item')
-
-      timelineItems.forEach((item, index) => {
-        /* Set initial state - hidden and offset */
-        $gsap.set(item, {
-          opacity: 0,
-          y: 50,
-          x:
-            index % 2 === 0
-              ? -50
-              : 50 /* Odd items come from left, even from right */,
         })
 
-        /* Animate in on scroll */
-        $gsap.to(item, {
-          opacity: 1,
-          y: 0,
-          x: 0,
-          duration: 0.8,
-          ease: 'power2.out',
-          scrollTrigger: {
-            trigger: item,
-            start: 'top 80%',
-            end: 'top 50%',
-            toggleActions: 'play none none reverse',
-            invalidateOnRefresh: false,
-          },
+        /* Animate timeline items individually */
+        const timelineItems = document.querySelectorAll('.timeline__item')
+
+        timelineItems.forEach((item, index) => {
+          /* Set initial state - hidden and offset */
+          $gsap.set(item, {
+            opacity: 0,
+            y: 50,
+            x:
+              index % 2 === 0
+                ? -50
+                : 50 /* Odd items come from left, even from right */,
+          })
+
+          /* Animate in on scroll */
+          $gsap.to(item, {
+            opacity: 1,
+            y: 0,
+            x: 0,
+            duration: 0.8,
+            ease: 'power2.out',
+            scrollTrigger: {
+              trigger: item,
+              start: 'top 80%',
+              end: 'top 50%',
+              toggleActions: 'play none none reverse',
+              invalidateOnRefresh: false,
+            },
+          })
         })
       })
     }
+  })
+
+  onUnmounted(() => {
+    /* Clean up GSAP context (kills the timeline ScrollTriggers) */
+    ctx?.revert()
   })
 </script>
 

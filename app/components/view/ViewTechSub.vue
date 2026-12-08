@@ -38,7 +38,7 @@
       app = new PIXI.Application()
 
       /* Initialize the application */
-      app.init({
+      await app.init({
         backgroundAlpha: 0,
         canvas: pixiCtx.value,
         width: 800,

@@ -25,6 +25,11 @@
       })
     }
   })
+
+  onUnmounted(() => {
+    /* Clean up GSAP context (kills the pin ScrollTrigger) */
+    ctx?.revert()
+  })
 </script>
 
 <template>

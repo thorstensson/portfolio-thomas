@@ -91,106 +91,106 @@
             },
           })
         }
+      })
 
-        /* Detect mobile devices */
-        const isMobile = window.innerWidth <= 768 || 'ontouchstart' in window
+      /* Detect mobile devices */
+      const isMobile = window.innerWidth <= 768 || 'ontouchstart' in window
 
-        /* Track mouse position and parallax for each item
-           We use a Map here as we need to store the DOM element jajaja where is my Tenerife */
-        const itemStates = new Map<
-          Element,
-          {
-            isHovered: boolean
-            currentX: number
-            currentY: number
-            targetX: number
-            targetY: number
-          }
-        >()
+      /* Track mouse position and parallax for each item
+         We use a Map here as we need to store the DOM element jajaja where is my Tenerife */
+      const itemStates = new Map<
+        Element,
+        {
+          isHovered: boolean
+          currentX: number
+          currentY: number
+          targetX: number
+          targetY: number
+        }
+      >()
 
-        items.forEach((item: any) => {
-          const imageContainer = item.firstElementChild
-          const image = imageContainer.querySelector('img')
-          const state = {
-            isHovered: false,
-            currentX: 0,
-            currentY: 0,
-            targetX: 0,
-            targetY: 0,
-          }
-          itemStates.set(item, state)
+      items.forEach((item: any) => {
+        const imageContainer = item.firstElementChild
+        const image = imageContainer.querySelector('img')
+        const state = {
+          isHovered: false,
+          currentX: 0,
+          currentY: 0,
+          targetX: 0,
+          targetY: 0,
+        }
+        itemStates.set(item, state)
 
-          /* Mouse enter - scale up (works on all devices) */
-          imageContainer.addEventListener('mouseenter', () => {
-            state.isHovered = true
-            $gsap.set(image, { clearProps: 'transition' })
-            $gsap.to(image, {
-              scale: 1.05,
-              duration: 0.25,
-              ease: 'power1.out',
-              force3D: true,
-              overwrite: true,
-            })
+        /* Mouse enter - scale up (works on all devices) */
+        imageContainer.addEventListener('mouseenter', () => {
+          state.isHovered = true
+          $gsap.set(image, { clearProps: 'transition' })
+          $gsap.to(image, {
+            scale: 1.05,
+            duration: 0.25,
+            ease: 'power1.out',
+            force3D: true,
+            overwrite: true,
           })
-
-          /* Mouse leave - scale back to normal and reset position */
-          imageContainer.addEventListener('mouseleave', () => {
-            state.isHovered = false
-            state.targetX = 0
-            state.targetY = 0
-
-            $gsap.to(image, {
-              scale: 1,
-              x: 0,
-              y: 0,
-              duration: 0.3,
-              ease: 'power2.inOut',
-              force3D: true,
-            })
-          })
-
-          /* Mouse move - parallax effect (desktop only) */
-          if (!isMobile) {
-            item.addEventListener('mousemove', (e: MouseEvent) => {
-              if (!state.isHovered) return
-
-              const rect = item.getBoundingClientRect()
-              const centerX = rect.left + rect.width / 2
-              const centerY = rect.top + rect.height / 2
-
-              /* Calculate distance from center (normalized) */
-              const deltaX = (e.clientX - centerX) / (rect.width / 2)
-              const deltaY = (e.clientY - centerY) / (rect.height / 2)
-
-              /* Set target position (opposite direction, limited range) */
-              state.targetX = -deltaX * 10
-              state.targetY = -deltaY * 8
-            })
-          }
         })
 
-        /* Smooth parallax animation using RAF (desktop only) */
+        /* Mouse leave - scale back to normal and reset position */
+        imageContainer.addEventListener('mouseleave', () => {
+          state.isHovered = false
+          state.targetX = 0
+          state.targetY = 0
+
+          $gsap.to(image, {
+            scale: 1,
+            x: 0,
+            y: 0,
+            duration: 0.3,
+            ease: 'power2.inOut',
+            force3D: true,
+          })
+        })
+
+        /* Mouse move - parallax effect (desktop only) */
         if (!isMobile) {
-          const animateParallax = () => {
-            itemStates.forEach((state, item) => {
-              const imageContainer = item.firstElementChild
-              const image = imageContainer!.querySelector('img')
+          item.addEventListener('mousemove', (e: MouseEvent) => {
+            if (!state.isHovered) return
 
-              /* Smooth easing towards target position */
-              state.currentX += (state.targetX - state.currentX) * 0.1
-              state.currentY += (state.targetY - state.currentY) * 0.1
+            const rect = item.getBoundingClientRect()
+            const centerX = rect.left + rect.width / 2
+            const centerY = rect.top + rect.height / 2
 
-              $gsap.set(image, {
-                x: state.currentX,
-                y: state.currentY,
-              })
-            })
+            /* Calculate distance from center (normalized) */
+            const deltaX = (e.clientX - centerX) / (rect.width / 2)
+            const deltaY = (e.clientY - centerY) / (rect.height / 2)
 
-            rafID = requestAnimationFrame(animateParallax)
-          }
-          animateParallax()
+            /* Set target position (opposite direction, limited range) */
+            state.targetX = -deltaX * 10
+            state.targetY = -deltaY * 8
+          })
         }
       })
+
+      /* Smooth parallax animation using RAF (desktop only) */
+      if (!isMobile) {
+        const animateParallax = () => {
+          itemStates.forEach((state, item) => {
+            const imageContainer = item.firstElementChild
+            const image = imageContainer!.querySelector('img')
+
+            /* Smooth easing towards target position */
+            state.currentX += (state.targetX - state.currentX) * 0.1
+            state.currentY += (state.targetY - state.currentY) * 0.1
+
+            $gsap.set(image, {
+              x: state.currentX,
+              y: state.currentY,
+            })
+          })
+
+          rafID = requestAnimationFrame(animateParallax)
+        }
+        animateParallax()
+      }
     })
   })
 

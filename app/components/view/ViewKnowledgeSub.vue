@@ -175,6 +175,7 @@
       @include this-and-above('md') {
         width: 60%;
         min-width: 300px;
+        max-width: 720px;
       }
     }
 
@@ -188,6 +189,7 @@
       @include this-and-above('md') {
         width: 60%;
         min-width: 300px;
+        max-width: 720px;
       }
     }
 
@@ -200,6 +202,7 @@
       @include this-and-above('md') {
         width: 60%;
         min-width: 300px;
+        max-width: 720px;
         min-height: 300px;
       }
     }

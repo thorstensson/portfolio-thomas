@@ -26,11 +26,11 @@
     },
   })
 
-  /* Suppress Annoying Mux Player shadow DOM warnings */
-  if (import.meta.client) {
+  /* Suppress Annoying Mux Player shadow DOM warnings (wrap once per session) */
+  if (import.meta.client && !(console.warn as any).__muxFiltered) {
     const originalWarn = console.warn
     /* Drop any warnings into a spread array */
-    console.warn = (...args) => {
+    const filteredWarn = (...args: any[]) => {
       const message = String(args[0] || '')
       if (
         message.includes('No style sheet found') ||
@@ -41,6 +41,8 @@
       }
       originalWarn.apply(console, args)
     }
+    ;(filteredWarn as any).__muxFiltered = true
+    console.warn = filteredWarn
   }
 
   /* To varaiate middle section a little bit If 6 images, show 2 middle section, if 8 show 4*/
@@ -323,8 +325,8 @@
                 preload="auto"
                 prefer-playback="mse"
                 accent-color="#fff"
-                primary-color="#FFFFFFF"
-                secondary-color="#FFFFFFF"
+                primary-color="#FFFFFF"
+                secondary-color="#FFFFFF"
               />
               <template #fallback>
                 <div
