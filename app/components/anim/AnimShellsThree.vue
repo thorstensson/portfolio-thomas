@@ -101,9 +101,8 @@
     const height = window.innerHeight
 
     renderer = new THREE.WebGLRenderer({
-      alpha: true,
+      alpha: false,
       antialias: false,
-      powerPreference: 'high-performance',
     })
     renderer.setSize(width, height)
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
