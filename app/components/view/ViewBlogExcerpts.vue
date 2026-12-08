@@ -85,8 +85,8 @@
           </NuxtLink>
         </div>
         <div class="excerpts__quote">
-          <q>{{ store.data.intro?.blogExcerptsQuote.split('—')[0] }}</q>
-          <span>—</span> {{ store.data.intro?.blogExcerptsQuote.split('—')[1] }}
+          <q>{{ store.data.intro?.blogExcerptsQuote?.split('—')[0] }}</q>
+          <span>—</span> {{ store.data.intro?.blogExcerptsQuote?.split('—')[1] }}
         </div>
       </main>
     </div>

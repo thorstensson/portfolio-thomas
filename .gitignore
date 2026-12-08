@@ -28,3 +28,4 @@ logs
 # Agent / project memos
 AGENTS.md
 MEMO.md
+.claude/

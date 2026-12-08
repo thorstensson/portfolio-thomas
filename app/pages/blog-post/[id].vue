@@ -210,7 +210,7 @@
               :delay="1"
               :class-name="'blog-intro'"
               :is-full-width="false"
-              :author="post.authors[0].name"
+              :author="post.authors?.[0]?.name || ''"
               :date="post.date"
               :is-hero="false"
               :is-secondary="false"
